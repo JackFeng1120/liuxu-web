@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>补齐订单号，为什么还要转人工？ · 流序设计案例</title>
+    <link rel="icon" href="./flow.svg" />
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        background: #fafbfe;
+        color: #26293c;
+        font:
+          16px/1.85 'Segoe UI',
+          'PingFang SC',
+          'Microsoft YaHei',
+          sans-serif;
+      }
+      header {
+        border-bottom: 1px solid #e8e9f3;
+        background: #fff;
+      }
+      nav,
+      article {
+        width: min(100% - 40px, 790px);
+        margin: auto;
+      }
+      nav,
+      nav a {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      nav {
+        height: 68px;
+        justify-content: space-between;
+      }
+      nav img {
+        width: 31px;
+      }
+      nav b {
+        font-size: 20px;
+        color: #191e32;
+      }
+      a {
+        color: #5948d6;
+        text-decoration: none;
+        font-weight: 600;
+      }
+      a:hover {
+        text-decoration: underline;
+      }
+      article {
+        padding: 58px 0 64px;
+      }
+      small {
+        color: #675bdc;
+        font-weight: 650;
+        letter-spacing: 0.08em;
+      }
+      h1,
+      h2,
+      h3 {
+        line-height: 1.4;
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(28px, 4.3vw, 42px);
+        letter-spacing: -0.8px;
+        margin: 12px 0 19px;
+      }
+      h2 {
+        font-size: 23px;
+        margin: 42px 0 15px;
+      }
+      h3 {
+        font-size: 17px;
+      }
+      p {
+        color: #535c72;
+        margin: 7px 0 15px;
+      }
+      .lead {
+        font-size: 18px;
+      }
+      .compare {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        margin: 28px 0;
+      }
+      section {
+        padding: 21px 24px;
+        border-radius: 16px;
+        background: white;
+        border: 1px solid #e0e3ef;
+      }
+      section > strong {
+        font-size: 32px;
+        display: block;
+        line-height: 1.4;
+        margin: 9px 0 2px;
+      }
+      section p {
+        margin: 0;
+        font-size: 14px;
+      }
+      section b {
+        color: #127752;
+      }
+      section + section b {
+        color: #a95a17;
+      }
+      ol {
+        list-style: none;
+        padding: 0;
+      }
+      li {
+        display: flex;
+        gap: 16px;
+        padding: 17px 0;
+        border-bottom: 1px solid #e4e7f0;
+      }
+      li > span {
+        width: 33px;
+        height: 33px;
+        flex-shrink: 0;
+        text-align: center;
+        line-height: 33px;
+        color: #614ecf;
+        background: #edeaff;
+        border-radius: 10px;
+        font-weight: 600;
+      }
+      li p {
+        margin: 4px 0;
+      }
+      code {
+        font:
+          600 15px/1.5 ui-monospace,
+          monospace;
+        background: #f0effb;
+        padding: 2px 5px;
+        border-radius: 4px;
+      }
+      .actions {
+        display: flex;
+        gap: 15px;
+        align-items: center;
+        flex-wrap: wrap;
+        margin: 22px 0 30px;
+      }
+      .actions a {
+        font-size: 15px;
+        display: inline-block;
+        padding: 10px 16px;
+        border-radius: 10px;
+      }
+      .actions a:first-child {
+        background: #6050eb;
+        color: white;
+      }
+      .actions a + a {
+        background: #eeebff;
+      }
+      footer {
+        border-top: 1px solid #e1e5f0;
+        margin-top: 38px;
+        padding-top: 17px;
+        color: #737a90;
+        font-size: 13px;
+      }
+      footer a {
+        float: right;
+      }
+      @media (max-width: 520px) {
+        article {
+          padding-top: 32px;
+        }
+        .lead {
+          font-size: 16px;
+        }
+        .compare {
+          gap: 9px;
+        }
+        section {
+          padding: 14px 12px;
+        }
+        section > strong {
+          font-size: 26px;
+        }
+        section p {
+          font-size: 12px;
+        }
+        nav {
+          height: 58px;
+        }
+        .actions {
+          gap: 8px;
+        }
+        .actions a {
+          font-size: 14px;
+          padding: 9px 12px;
+        }
+        li {
+          gap: 12px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav>
+        <a href="./"><img src="./flow.svg" alt="" /><b>流序</b></a
+        ><a href="./">打开工作流 ↗</a>
+      </nav>
+    </header>
+    <article>
+      <small>项目 02　/　AI 工作流平台</small>
+      <h1>补齐订单号，为什么还要转人工？</h1>
+      <p class="lead">
+        一笔退款申请停在了「查询订单」。客服运营补上单号后，查询成功，流程却走到了「转人工」。要判断这条规则有没有写对，得先看清哪一步失败了，哪一步做出了业务判断。
+      </p>
+      <div class="compare">
+        <section>
+          <small>LX-1001</small><strong>¥128</strong>
+          <p>下单 3 天 · 未发货</p>
+          <b>模拟通过</b>
+        </section>
+        <section>
+          <small>LX-1002</small><strong>¥699</strong>
+          <p>下单 3 天 · 未发货</p>
+          <b>转人工复核</b>
+        </section>
+      </div>
+      <p>
+        两笔订单都符合 7 天内、未发货和明确要求退款这三项条件。决定分支的是 200
+        元的金额上限。补齐订单号解决了数据缺失，订单金额仍需接受规则判断。
+      </p>
+      <div class="actions"><a href="./">打开退款模板 →</a><a href="./?demo=missing">复现缺单号错误 →</a></div>
+      <h2>90 秒走一遍调试流程</h2>
+      <ol>
+        <li>
+          <span>1</span>
+          <div>
+            <h3>试跑一笔小额退款</h3>
+            <p>
+              首次打开即载入模板。如果当前浏览器已有草稿，可以从左上角「客服退款流程」菜单选择「恢复模板」。确认后会清空草稿与记录。选择「小额退款」，点「开始试运行」。
+            </p>
+          </div>
+        </li>
+        <li>
+          <span>2</span>
+          <div>
+            <h3>制造一个可修复的错误</h3>
+            <p>
+              切换为「缺少订单号」，再次运行。查看高亮路径，前两步执行成功，第三步无法查到订单，条件判断还没有开始。
+            </p>
+          </div>
+        </li>
+        <li>
+          <span>3</span>
+          <div>
+            <h3>只修复缺失的字段</h3>
+            <p>
+              点击「定位并修复」，补填
+              <code>LX-1002</code>，从断点重试。已完成的输入和意图识别会保留，流程从订单查询继续。
+            </p>
+          </div>
+        </li>
+        <li>
+          <span>4</span>
+          <div>
+            <h3>比较两次判断</h3>
+            <p>
+              打开「运行记录」，找出金额和结果的差异。把「条件判断」的金额上限改为 700
+              元，观察哪些结果标为已过期，再试跑一次。
+            </p>
+          </div>
+        </li>
+      </ol>
+      <h2>把判断依据放回操作现场</h2>
+      <p>
+        <b>可执行的起点。</b>
+        默认模板先让运营看见一次完整结果。需要修改时，点击节点就能进入配置，还可以用下拉菜单指定下游节点。
+      </p>
+      <p>
+        <b>定位到字段。</b>
+        错误提示会带人回到出错的节点和输入框。修复只覆盖查询单号，保留客户原话。已过期的结果不参与当前判断。
+      </p>
+      <p>
+        <b>两次完成记录。</b>
+        一次查询中断不会挤掉先前的成功记录。对照表把变化的金额、条件和结果标出来，方便解释路径差异。
+      </p>
+      <h2>实现边界</h2>
+      <p>
+        画布选择、拖动、缩放和端口连接由 React Flow
+        提供。流序实现了退款模板、连线约束、本地订单、执行状态、断点重试、差异比较与草稿保存。
+      </p>
+      <p>
+        所有订单均为合成数据。意图识别使用本地关键词规则，不调用真实模型、支付或工单服务。示例金额和期限仅用于演示。请勿填写真实客户资料。
+      </p>
+      <footer><a href="./NOTICE.txt">第三方许可</a>流序 · 客服退款流程</footer>
+    </article>
+  </body>
+</html>
